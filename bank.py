@@ -106,3 +106,30 @@ class Bank:
         account = self.get_account(account_number)
         account.withdraw(amount)
         return account.get_balance()
+
+    def transfer_funds(self, sender_account_number, receiver_account_number, amount):
+        """Transfer money between two active accounts without partial updates."""
+        sender = self.get_account(sender_account_number)
+        receiver = self.get_account(receiver_account_number)
+
+        if sender.account_number == receiver.account_number:
+            raise ValueError("Sender and receiver accounts must be different.")
+
+        if not sender.is_active():
+            raise ValueError("Sender account is closed.")
+
+        if not receiver.is_active():
+            raise ValueError("Receiver account is closed.")
+
+        if amount <= 0:
+            raise ValueError("Transfer amount must be greater than zero.")
+
+        if sender.get_balance() - float(amount) < SavingsAccount.MINIMUM_BALANCE:
+            raise ValueError(
+                f"Insufficient balance. Sender must maintain a minimum balance of ₹{SavingsAccount.MINIMUM_BALANCE:.2f}."
+            )
+
+        # Perform updates only after all validations succeed
+        sender.withdraw(amount)
+        receiver.deposit(amount)
+        return sender.get_balance(), receiver.get_balance()

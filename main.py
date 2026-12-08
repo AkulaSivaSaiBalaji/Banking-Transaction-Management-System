@@ -85,6 +85,23 @@ def handle_withdraw(bank):
         print(f"\nWithdrawal failed: {error}")
 
 
+def handle_transfer(bank):
+    """Collect sender, receiver, and amount to perform a fund transfer."""
+    print("\n--- Fund Transfer ---")
+    sender_acc = input("Enter Sender Account Number: ")
+    receiver_acc = input("Enter Receiver Account Number: ")
+    amount_input = input("Enter transfer amount: ")
+
+    try:
+        amount = float(amount_input)
+        sender_bal, _ = bank.transfer_funds(sender_acc, receiver_acc, amount)
+        print("\nFund transfer successful!")
+        print(f"Amount Transferred     : ₹{amount:.2f}")
+        print(f"Sender Updated Balance : ₹{sender_bal:.2f}")
+    except ValueError as error:
+        print(f"\nFund transfer failed: {error}")
+
+
 def handle_balance_enquiry(bank):
     """Display account details and current balance."""
     print("\n--- Balance Enquiry ---")
@@ -118,6 +135,8 @@ def main():
             handle_deposit(bank)
         elif choice == "4":
             handle_withdraw(bank)
+        elif choice == "5":
+            handle_transfer(bank)
         elif choice == "6":
             handle_balance_enquiry(bank)
         elif choice == "9":
