@@ -144,6 +144,48 @@ def handle_transaction_history(bank):
         print(f"\nCould not retrieve transaction history: {error}")
 
 
+def handle_close_account(bank):
+    """Handle account closure after checking zero balance and user confirmation."""
+    print("\n--- Close Account ---")
+    account_number = input("Enter Account Number (e.g., ACC1001): ")
+
+    try:
+        account = bank.get_account(account_number)
+        if not account.is_active():
+            print("\nAccount closure failed: This account is already closed.")
+            return
+
+        current_balance = account.get_balance()
+        if current_balance > 0:
+            print(
+                f"\nAccount cannot be closed because it has a remaining balance of ₹{current_balance:.2f}."
+            )
+            print("Account closure is allowed only when the balance is ₹0.00.")
+            withdraw_choice = input(
+                f"Do you want to withdraw the remaining ₹{current_balance:.2f} to bring balance to ₹0.00? (yes/no): "
+            ).strip().lower()
+
+            if withdraw_choice != "yes":
+                print("\nAccount closure cancelled. Your account remains active.")
+                return
+
+            withdrawn = bank.withdraw_closing_balance(account.account_number)
+            print(f"\nRemaining balance of ₹{withdrawn:.2f} withdrawn. Current Balance: ₹0.00")
+
+        confirm = input(
+            f"Are you sure you want to permanently close account {account.account_number}? (yes/no): "
+        ).strip().lower()
+
+        if confirm != "yes":
+            print("\nAccount closure cancelled.")
+            return
+
+        closed_acc = bank.close_account(account.account_number)
+        print(f"\nAccount {closed_acc.account_number} has been closed successfully.")
+    except ValueError as error:
+        print(f"\nAccount closure failed: {error}")
+
+
 def main():
     """Run the main application loop."""
     bank = Bank()
@@ -166,6 +208,8 @@ def main():
             handle_balance_enquiry(bank)
         elif choice == "7":
             handle_transaction_history(bank)
+        elif choice == "8":
+            handle_close_account(bank)
         elif choice == "9":
             print("Thank you for using the Banking Transaction Management System. Goodbye!")
             break

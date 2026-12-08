@@ -175,3 +175,29 @@ class Bank:
         """Return the list of transactions for a valid account."""
         account = self.get_account(account_number)
         return self.transactions.get(account.account_number, [])
+
+    def withdraw_closing_balance(self, account_number):
+        """Withdraw remaining balance to bring an account to ₹0.00 before closure."""
+        account = self.get_account(account_number)
+        withdrawn_amount = account.withdraw_all_for_closure()
+        if withdrawn_amount > 0:
+            self.record_transaction(
+                account.account_number,
+                "Withdrawal",
+                withdrawn_amount,
+                "Final balance withdrawal for account closure",
+            )
+        return withdrawn_amount
+
+    def close_account(self, account_number):
+        """Close an active account only if its balance is ₹0.00."""
+        account = self.get_account(account_number)
+        if not account.is_active():
+            raise ValueError("Account is already closed.")
+        if account.get_balance() != 0:
+            raise ValueError(
+                f"Account closure is only allowed when the balance is ₹0.00. "
+                f"Current balance: ₹{account.get_balance():.2f}"
+            )
+        account.close_account()
+        return account

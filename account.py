@@ -40,3 +40,19 @@ class Account:
         if amount > self.__balance:
             raise ValueError("Insufficient balance.")
         self.__balance = round(self.__balance - float(amount), 2)
+
+    def withdraw_all_for_closure(self):
+        """Withdraw the entire remaining balance so the account can be closed."""
+        if not self.is_active():
+            raise ValueError("Account is already closed.")
+        remaining = self.__balance
+        self.__balance = 0.0
+        return remaining
+
+    def close_account(self):
+        """Mark the account as Closed if the balance is zero."""
+        if not self.is_active():
+            raise ValueError("Account is already closed.")
+        if self.__balance != 0:
+            raise ValueError("Account can only be closed when the balance is ₹0.00.")
+        self.status = "Closed"
