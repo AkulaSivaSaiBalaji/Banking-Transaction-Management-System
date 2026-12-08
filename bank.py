@@ -5,16 +5,26 @@ bank.py - Contains the Bank class that manages customers, accounts, and transact
 from datetime import datetime
 from customer import Customer
 from savings_account import SavingsAccount
+import storage
 
 
 class Bank:
     """Manages banking records and operations."""
 
-    def __init__(self):
-        """Initialize dictionaries for storing customers, accounts, and transactions."""
-        self.customers = {}
-        self.accounts = {}
-        self.transactions = {}
+    def __init__(
+        self,
+        customers_file=storage.DEFAULT_CUSTOMERS_FILE,
+        accounts_file=storage.DEFAULT_ACCOUNTS_FILE,
+        transactions_file=storage.DEFAULT_TRANSACTIONS_FILE,
+    ):
+        """Load existing customers, accounts, and transactions from TXT files."""
+        self.customers_file = customers_file
+        self.accounts_file = accounts_file
+        self.transactions_file = transactions_file
+
+        self.customers = storage.load_customers(self.customers_file)
+        self.accounts = storage.load_accounts(self.accounts_file)
+        self.transactions = storage.load_transactions(self.transactions_file)
 
     def generate_customer_id(self):
         """Generate a unique customer ID such as CUST1001."""
@@ -55,6 +65,7 @@ class Bank:
 
         new_customer = Customer(customer_id, clean_name, age, clean_phone)
         self.customers[customer_id] = new_customer
+        storage.save_customers(self.customers, self.customers_file)
         return new_customer
 
     def create_account(self, customer_id, initial_deposit):
@@ -81,6 +92,8 @@ class Bank:
             initial_deposit,
             "Initial deposit on account opening",
         )
+        storage.save_accounts(self.accounts, self.accounts_file)
+        storage.save_transactions(self.transactions, self.transactions_file)
         return new_account
 
     def record_transaction(self, account_number, txn_type, amount, description):
@@ -123,6 +136,8 @@ class Bank:
         account = self.get_account(account_number)
         account.deposit(amount)
         self.record_transaction(account.account_number, "Deposit", amount, "Cash deposit")
+        storage.save_accounts(self.accounts, self.accounts_file)
+        storage.save_transactions(self.transactions, self.transactions_file)
         return account.get_balance()
 
     def withdraw_money(self, account_number, amount):
@@ -130,6 +145,8 @@ class Bank:
         account = self.get_account(account_number)
         account.withdraw(amount)
         self.record_transaction(account.account_number, "Withdrawal", amount, "Cash withdrawal")
+        storage.save_accounts(self.accounts, self.accounts_file)
+        storage.save_transactions(self.transactions, self.transactions_file)
         return account.get_balance()
 
     def transfer_funds(self, sender_account_number, receiver_account_number, amount):
@@ -169,6 +186,8 @@ class Bank:
             amount,
             f"Received from {sender.account_number}",
         )
+        storage.save_accounts(self.accounts, self.accounts_file)
+        storage.save_transactions(self.transactions, self.transactions_file)
         return sender.get_balance(), receiver.get_balance()
 
     def get_transaction_history(self, account_number):
@@ -187,6 +206,8 @@ class Bank:
                 withdrawn_amount,
                 "Final balance withdrawal for account closure",
             )
+            storage.save_accounts(self.accounts, self.accounts_file)
+            storage.save_transactions(self.transactions, self.transactions_file)
         return withdrawn_amount
 
     def close_account(self, account_number):
@@ -200,4 +221,5 @@ class Bank:
                 f"Current balance: ₹{account.get_balance():.2f}"
             )
         account.close_account()
+        storage.save_accounts(self.accounts, self.accounts_file)
         return account
