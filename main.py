@@ -38,6 +38,42 @@ def handle_customer_registration(bank):
         print(f"\nRegistration failed: {error}")
 
 
+def handle_create_account(bank):
+    """Collect customer ID and initial deposit to create a savings account."""
+    print("\n--- Create Savings Account ---")
+    customer_id = input("Enter Customer ID (e.g., CUST1001): ")
+    deposit_input = input("Enter initial deposit amount (minimum ₹500): ")
+
+    try:
+        initial_deposit = float(deposit_input)
+        account = bank.create_account(customer_id, initial_deposit)
+        print("\nSavings account created successfully!")
+        print(f"Account Number : {account.account_number}")
+        print(f"Customer ID    : {account.customer_id}")
+        print(f"Account Type   : {account.account_type}")
+        print(f"Balance        : ₹{account.get_balance():.2f}")
+        print(f"Status         : {account.status}")
+    except ValueError as error:
+        print(f"\nAccount creation failed: {error}")
+
+
+def handle_balance_enquiry(bank):
+    """Display account details and current balance."""
+    print("\n--- Balance Enquiry ---")
+    account_number = input("Enter Account Number (e.g., ACC1001): ")
+
+    try:
+        details = bank.balance_enquiry(account_number)
+        print("\nAccount Details:")
+        print(f"Customer Name  : {details['customer_name']}")
+        print(f"Account Number : {details['account_number']}")
+        print(f"Account Type   : {details['account_type']}")
+        print(f"Current Balance: ₹{details['balance']:.2f}")
+        print(f"Account Status : {details['status']}")
+    except ValueError as error:
+        print(f"\nBalance enquiry failed: {error}")
+
+
 def main():
     """Run the main application loop."""
     bank = Bank()
@@ -48,6 +84,10 @@ def main():
 
         if choice == "1":
             handle_customer_registration(bank)
+        elif choice == "2":
+            handle_create_account(bank)
+        elif choice == "6":
+            handle_balance_enquiry(bank)
         elif choice == "9":
             print("Thank you for using the Banking Transaction Management System. Goodbye!")
             break

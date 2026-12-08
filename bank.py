@@ -3,14 +3,16 @@ bank.py - Contains the Bank class that manages customers, accounts, and transact
 """
 
 from customer import Customer
+from savings_account import SavingsAccount
 
 
 class Bank:
     """Manages banking records and operations."""
 
     def __init__(self):
-        """Initialize empty dictionaries for storing bank data."""
+        """Initialize dictionaries for storing customers and accounts."""
         self.customers = {}
+        self.accounts = {}
 
     def generate_customer_id(self):
         """Generate a unique customer ID such as CUST1001."""
@@ -21,6 +23,16 @@ class Bank:
                 if number_part >= next_number:
                     next_number = number_part + 1
         return f"CUST{next_number}"
+
+    def generate_account_number(self):
+        """Generate a unique account number such as ACC1001."""
+        next_number = 1001
+        for existing_acc in self.accounts:
+            if existing_acc.startswith("ACC"):
+                number_part = int(existing_acc[3:])
+                if number_part >= next_number:
+                    next_number = number_part + 1
+        return f"ACC{next_number}"
 
     def register_customer(self, name, age, phone):
         """Validate customer details, create a Customer object, and store it."""
@@ -42,3 +54,43 @@ class Bank:
         new_customer = Customer(customer_id, clean_name, age, clean_phone)
         self.customers[customer_id] = new_customer
         return new_customer
+
+    def create_account(self, customer_id, initial_deposit):
+        """Create a new SavingsAccount for an existing customer."""
+        clean_customer_id = customer_id.strip().upper()
+        if clean_customer_id not in self.customers:
+            raise ValueError("Customer ID does not exist. Please register the customer first.")
+
+        if initial_deposit < SavingsAccount.MINIMUM_BALANCE:
+            raise ValueError(
+                f"Initial deposit must be at least ₹{SavingsAccount.MINIMUM_BALANCE:.2f}."
+            )
+
+        account_number = self.generate_account_number()
+        while account_number in self.accounts:
+            account_number = self.generate_account_number()
+
+        new_account = SavingsAccount(account_number, clean_customer_id, round(float(initial_deposit), 2))
+        self.accounts[account_number] = new_account
+        return new_account
+
+    def get_account(self, account_number):
+        """Find and return an account by account number, or raise an error."""
+        clean_acc = account_number.strip().upper()
+        if clean_acc not in self.accounts:
+            raise ValueError("Account not found. Please check the account number.")
+        return self.accounts[clean_acc]
+
+    def balance_enquiry(self, account_number):
+        """Return account and customer summary details for balance enquiry."""
+        account = self.get_account(account_number)
+        customer = self.customers.get(account.customer_id)
+        customer_name = customer.name if customer else "Unknown"
+
+        return {
+            "customer_name": customer_name,
+            "account_number": account.account_number,
+            "account_type": account.account_type,
+            "balance": account.get_balance(),
+            "status": account.status,
+        }
