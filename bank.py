@@ -2,6 +2,7 @@
 bank.py - Contains the Bank class that manages customers, accounts, and transactions.
 """
 
+from datetime import datetime
 from customer import Customer
 from savings_account import SavingsAccount
 
@@ -10,9 +11,10 @@ class Bank:
     """Manages banking records and operations."""
 
     def __init__(self):
-        """Initialize dictionaries for storing customers and accounts."""
+        """Initialize dictionaries for storing customers, accounts, and transactions."""
         self.customers = {}
         self.accounts = {}
+        self.transactions = {}
 
     def generate_customer_id(self):
         """Generate a unique customer ID such as CUST1001."""
@@ -72,7 +74,28 @@ class Bank:
 
         new_account = SavingsAccount(account_number, clean_customer_id, round(float(initial_deposit), 2))
         self.accounts[account_number] = new_account
+        self.transactions[account_number] = []
+        self.record_transaction(
+            account_number,
+            "Deposit",
+            initial_deposit,
+            "Initial deposit on account opening",
+        )
         return new_account
+
+    def record_transaction(self, account_number, txn_type, amount, description):
+        """Record a transaction with current date and time for an account."""
+        now = datetime.now()
+        entry = {
+            "date": now.strftime("%Y-%m-%d"),
+            "time": now.strftime("%H:%M:%S"),
+            "type": txn_type,
+            "amount": round(float(amount), 2),
+            "description": description,
+        }
+        if account_number not in self.transactions:
+            self.transactions[account_number] = []
+        self.transactions[account_number].append(entry)
 
     def get_account(self, account_number):
         """Find and return an account by account number, or raise an error."""
@@ -99,12 +122,14 @@ class Bank:
         """Deposit money into an active account and return the updated balance."""
         account = self.get_account(account_number)
         account.deposit(amount)
+        self.record_transaction(account.account_number, "Deposit", amount, "Cash deposit")
         return account.get_balance()
 
     def withdraw_money(self, account_number, amount):
         """Withdraw money from an active account and return the updated balance."""
         account = self.get_account(account_number)
         account.withdraw(amount)
+        self.record_transaction(account.account_number, "Withdrawal", amount, "Cash withdrawal")
         return account.get_balance()
 
     def transfer_funds(self, sender_account_number, receiver_account_number, amount):
@@ -132,4 +157,21 @@ class Bank:
         # Perform updates only after all validations succeed
         sender.withdraw(amount)
         receiver.deposit(amount)
+        self.record_transaction(
+            sender.account_number,
+            "Transfer Out",
+            amount,
+            f"Transferred to {receiver.account_number}",
+        )
+        self.record_transaction(
+            receiver.account_number,
+            "Transfer In",
+            amount,
+            f"Received from {sender.account_number}",
+        )
         return sender.get_balance(), receiver.get_balance()
+
+    def get_transaction_history(self, account_number):
+        """Return the list of transactions for a valid account."""
+        account = self.get_account(account_number)
+        return self.transactions.get(account.account_number, [])

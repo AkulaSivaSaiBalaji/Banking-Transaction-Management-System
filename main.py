@@ -119,6 +119,31 @@ def handle_balance_enquiry(bank):
         print(f"\nBalance enquiry failed: {error}")
 
 
+def handle_transaction_history(bank):
+    """Display all recorded transactions for an account."""
+    print("\n--- Transaction History ---")
+    account_number = input("Enter Account Number (e.g., ACC1001): ")
+
+    try:
+        history = bank.get_transaction_history(account_number)
+        if not history:
+            print("\nNo transactions found for this account.")
+            return
+
+        print(f"\nTransaction History for {account_number.strip().upper()}:")
+        print("-" * 78)
+        print(f"{'Date':<12} {'Time':<10} {'Type':<14} {'Amount':>12}  {'Description'}")
+        print("-" * 78)
+        for txn in history:
+            print(
+                f"{txn['date']:<12} {txn['time']:<10} {txn['type']:<14} "
+                f"₹{txn['amount']:>10.2f}  {txn['description']}"
+            )
+        print("-" * 78)
+    except ValueError as error:
+        print(f"\nCould not retrieve transaction history: {error}")
+
+
 def main():
     """Run the main application loop."""
     bank = Bank()
@@ -139,6 +164,8 @@ def main():
             handle_transfer(bank)
         elif choice == "6":
             handle_balance_enquiry(bank)
+        elif choice == "7":
+            handle_transaction_history(bank)
         elif choice == "9":
             print("Thank you for using the Banking Transaction Management System. Goodbye!")
             break
