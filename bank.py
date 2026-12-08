@@ -94,3 +94,15 @@ class Bank:
             "balance": account.get_balance(),
             "status": account.status,
         }
+
+    def deposit_money(self, account_number, amount):
+        """Deposit money into an active account and return the updated balance."""
+        account = self.get_account(account_number)
+        account.deposit(amount)
+        return account.get_balance()
+
+    def withdraw_money(self, account_number, amount):
+        """Withdraw money from an active account and return the updated balance."""
+        account = self.get_account(account_number)
+        account.withdraw(amount)
+        return account.get_balance()

@@ -57,6 +57,34 @@ def handle_create_account(bank):
         print(f"\nAccount creation failed: {error}")
 
 
+def handle_deposit(bank):
+    """Collect account number and deposit amount to add funds."""
+    print("\n--- Deposit Money ---")
+    account_number = input("Enter Account Number (e.g., ACC1001): ")
+    amount_input = input("Enter deposit amount: ")
+
+    try:
+        amount = float(amount_input)
+        new_balance = bank.deposit_money(account_number, amount)
+        print(f"\nDeposit successful! Updated Balance: ₹{new_balance:.2f}")
+    except ValueError as error:
+        print(f"\nDeposit failed: {error}")
+
+
+def handle_withdraw(bank):
+    """Collect account number and withdrawal amount to withdraw funds."""
+    print("\n--- Withdraw Money ---")
+    account_number = input("Enter Account Number (e.g., ACC1001): ")
+    amount_input = input("Enter withdrawal amount: ")
+
+    try:
+        amount = float(amount_input)
+        new_balance = bank.withdraw_money(account_number, amount)
+        print(f"\nWithdrawal successful! Updated Balance: ₹{new_balance:.2f}")
+    except ValueError as error:
+        print(f"\nWithdrawal failed: {error}")
+
+
 def handle_balance_enquiry(bank):
     """Display account details and current balance."""
     print("\n--- Balance Enquiry ---")
@@ -86,6 +114,10 @@ def main():
             handle_customer_registration(bank)
         elif choice == "2":
             handle_create_account(bank)
+        elif choice == "3":
+            handle_deposit(bank)
+        elif choice == "4":
+            handle_withdraw(bank)
         elif choice == "6":
             handle_balance_enquiry(bank)
         elif choice == "9":
