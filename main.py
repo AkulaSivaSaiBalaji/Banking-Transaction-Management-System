@@ -22,6 +22,14 @@ def display_menu():
     print("9. Exit")
 
 
+def parse_amount(value_str):
+    """Convert user input to float, raising a clear ValueError if invalid."""
+    try:
+        return float(value_str)
+    except ValueError:
+        raise ValueError("Invalid amount. Please enter a valid number.")
+
+
 def handle_customer_registration(bank):
     """Collect customer details from the user and register the customer."""
     print("\n--- Customer Registration ---")
@@ -35,7 +43,10 @@ def handle_customer_registration(bank):
         print("\nCustomer registered successfully!")
         customer.display_details()
     except ValueError as error:
-        print(f"\nRegistration failed: {error}")
+        if "invalid literal for int()" in str(error):
+            print("\nRegistration failed: Age must be a valid whole number.")
+        else:
+            print(f"\nRegistration failed: {error}")
 
 
 def handle_create_account(bank):
@@ -45,7 +56,7 @@ def handle_create_account(bank):
     deposit_input = input("Enter initial deposit amount (minimum ₹500): ")
 
     try:
-        initial_deposit = float(deposit_input)
+        initial_deposit = parse_amount(deposit_input)
         account = bank.create_account(customer_id, initial_deposit)
         print("\nSavings account created successfully!")
         print(f"Account Number : {account.account_number}")
@@ -64,7 +75,7 @@ def handle_deposit(bank):
     amount_input = input("Enter deposit amount: ")
 
     try:
-        amount = float(amount_input)
+        amount = parse_amount(amount_input)
         new_balance = bank.deposit_money(account_number, amount)
         print(f"\nDeposit successful! Updated Balance: ₹{new_balance:.2f}")
     except ValueError as error:
@@ -78,7 +89,7 @@ def handle_withdraw(bank):
     amount_input = input("Enter withdrawal amount: ")
 
     try:
-        amount = float(amount_input)
+        amount = parse_amount(amount_input)
         new_balance = bank.withdraw_money(account_number, amount)
         print(f"\nWithdrawal successful! Updated Balance: ₹{new_balance:.2f}")
     except ValueError as error:
@@ -93,7 +104,7 @@ def handle_transfer(bank):
     amount_input = input("Enter transfer amount: ")
 
     try:
-        amount = float(amount_input)
+        amount = parse_amount(amount_input)
         sender_bal, _ = bank.transfer_funds(sender_acc, receiver_acc, amount)
         print("\nFund transfer successful!")
         print(f"Amount Transferred     : ₹{amount:.2f}")
@@ -192,7 +203,11 @@ def main():
 
     while True:
         display_menu()
-        choice = input("\nEnter your choice: ").strip()
+        try:
+            choice = input("\nEnter your choice: ").strip()
+        except (KeyboardInterrupt, EOFError):
+            print("\nExiting safely. Goodbye!")
+            break
 
         if choice == "1":
             handle_customer_registration(bank)
@@ -214,7 +229,7 @@ def main():
             print("Thank you for using the Banking Transaction Management System. Goodbye!")
             break
         else:
-            print("Invalid choice or feature not yet implemented.")
+            print("Invalid menu choice. Please enter a number between 1 and 9.")
 
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@
 bank.py - Contains the Bank class that manages customers, accounts, and transactions.
 """
 
+import math
 from datetime import datetime
 from customer import Customer
 from savings_account import SavingsAccount
@@ -31,9 +32,12 @@ class Bank:
         next_number = 1001
         for existing_id in self.customers:
             if existing_id.startswith("CUST"):
-                number_part = int(existing_id[4:])
-                if number_part >= next_number:
-                    next_number = number_part + 1
+                try:
+                    number_part = int(existing_id[4:])
+                    if number_part >= next_number:
+                        next_number = number_part + 1
+                except ValueError:
+                    continue
         return f"CUST{next_number}"
 
     def generate_account_number(self):
@@ -41,9 +45,12 @@ class Bank:
         next_number = 1001
         for existing_acc in self.accounts:
             if existing_acc.startswith("ACC"):
-                number_part = int(existing_acc[3:])
-                if number_part >= next_number:
-                    next_number = number_part + 1
+                try:
+                    number_part = int(existing_acc[3:])
+                    if number_part >= next_number:
+                        next_number = number_part + 1
+                except ValueError:
+                    continue
         return f"ACC{next_number}"
 
     def register_customer(self, name, age, phone):
@@ -51,6 +58,10 @@ class Bank:
         clean_name = name.strip()
         if not clean_name:
             raise ValueError("Customer name cannot be empty.")
+        if "|" in clean_name:
+            raise ValueError("Customer name cannot contain '|'.")
+        if not clean_name.replace(" ", "").isalpha():
+            raise ValueError("Customer name must contain only letters and spaces.")
 
         if age < 18 or age > 120:
             raise ValueError("Customer age must be between 18 and 120.")
@@ -71,10 +82,10 @@ class Bank:
     def create_account(self, customer_id, initial_deposit):
         """Create a new SavingsAccount for an existing customer."""
         clean_customer_id = customer_id.strip().upper()
-        if clean_customer_id not in self.customers:
+        if not clean_customer_id or clean_customer_id not in self.customers:
             raise ValueError("Customer ID does not exist. Please register the customer first.")
 
-        if initial_deposit < SavingsAccount.MINIMUM_BALANCE:
+        if not math.isfinite(initial_deposit) or initial_deposit < SavingsAccount.MINIMUM_BALANCE:
             raise ValueError(
                 f"Initial deposit must be at least ₹{SavingsAccount.MINIMUM_BALANCE:.2f}."
             )
@@ -163,7 +174,7 @@ class Bank:
         if not receiver.is_active():
             raise ValueError("Receiver account is closed.")
 
-        if amount <= 0:
+        if not math.isfinite(amount) or amount <= 0:
             raise ValueError("Transfer amount must be greater than zero.")
 
         if sender.get_balance() - float(amount) < SavingsAccount.MINIMUM_BALANCE:

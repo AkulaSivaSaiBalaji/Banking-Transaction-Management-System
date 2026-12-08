@@ -3,6 +3,7 @@ savings_account.py - Defines SavingsAccount inheriting from Account.
 Enforces the minimum balance rule of ₹500.
 """
 
+import math
 from account import Account
 
 
@@ -19,7 +20,7 @@ class SavingsAccount(Account):
         """Withdraw money only if the ₹500 minimum balance is maintained."""
         if not self.is_active():
             raise ValueError("Cannot withdraw from a closed account.")
-        if amount <= 0:
+        if not math.isfinite(amount) or amount <= 0:
             raise ValueError("Withdrawal amount must be greater than zero.")
         if self.get_balance() - float(amount) < self.MINIMUM_BALANCE:
             raise ValueError(

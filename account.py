@@ -2,6 +2,8 @@
 account.py - Defines the base Account class with encapsulation for account balance.
 """
 
+import math
+
 
 class Account:
     """Base class representing a bank account."""
@@ -27,7 +29,7 @@ class Account:
         """Add money to the account after basic validation."""
         if not self.is_active():
             raise ValueError("Cannot deposit into a closed account.")
-        if amount <= 0:
+        if not math.isfinite(amount) or amount <= 0:
             raise ValueError("Deposit amount must be greater than zero.")
         self.__balance = round(self.__balance + float(amount), 2)
 
@@ -35,7 +37,7 @@ class Account:
         """Subtract money from the account after checking balance."""
         if not self.is_active():
             raise ValueError("Cannot withdraw from a closed account.")
-        if amount <= 0:
+        if not math.isfinite(amount) or amount <= 0:
             raise ValueError("Withdrawal amount must be greater than zero.")
         if amount > self.__balance:
             raise ValueError("Insufficient balance.")
